@@ -1,37 +1,37 @@
-# Errori ricorrenti — [PROJECT NAME]
-> Leggi SEMPRE prima di iniziare un task.
-> Aggiornato: [DATA]
+# Recurring errors — [PROJECT NAME]
+> ALWAYS read before starting a task.
+> Updated: [DATE]
 
 ---
 
-## Errori architetturali
-> Decisioni sbagliate già prese e corrette
-- ❌ [errore] → ✅ [soluzione corretta]
+## Architectural errors
+> Wrong decisions already made and corrected
+- ❌ [error] → ✅ [correct solution]
 
 ---
 
-## Errori di pattern
-> Usi sbagliati di framework o librerie
-- ❌ [es. usare DB::table() invece di Eloquent] → ✅ [usare Model con cast]
-- ❌ [es. logica nel Controller] → ✅ [logica nel Service]
+## Pattern errors
+> Wrong uses of frameworks or libraries
+- ❌ [e.g. using DB::table() instead of Eloquent] → ✅ [use Model with cast]
+- ❌ [e.g. logic in Controller] → ✅ [logic in Service]
 
 ---
 
-## File pericolosi
-> File che sembrano semplici ma nascondono dipendenze critiche
-| File | Perché è pericoloso | Come toccarlo |
-|------|--------------------|--------------| 
-| `[path]` | [motivo] | [procedura sicura] |
+## Dangerous files
+> Files that look simple but hide critical dependencies
+| File | Why dangerous | How to touch it |
+|------|---------------|-----------------|
+| `[path]` | [reason] | [safe procedure] |
 
 ---
 
-## Sequenze obbligatorie
-> Alcune operazioni vanno fatte in ordine preciso
-- Per [operazione]: prima [A] poi [B] poi [C]
+## Mandatory sequences
+> Some operations must be done in precise order
+- For [operation]: first [A] then [B] then [C]
 
 ---
 
-## Mai fare
-- Mai modificare migration esistenti — crea sempre nuova migration
-- Mai cambiare API response structure senza aggiornare frontend
-- [regola specifica del progetto]
+## Never do
+- Never modify existing migrations — always create a new migration
+- Never change API response structure without updating frontend
+- [project-specific rule]

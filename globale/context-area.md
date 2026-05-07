@@ -1,38 +1,39 @@
-# Context — [AREA] 
-> Es: auth, payments, notifications, match, player, upload
-> Aggiornato: [DATA]
+# Context — [AREA]
+> E.g.: auth, payments, notifications, match, player, upload
+> Updated: [DATE]
+> Loaded via: /ctx 3 [area]
 
 ---
 
-## File coinvolti
-| File | Ruolo |
-|------|-------|
-| `[path]` | [cosa fa] |
+## Files involved
+| File | Role |
+|------|------|
+| `[path]` | [what it does] |
 
 ---
 
-## Come funziona
-> Max 10 righe. Solo quello che non è ovvio dal codice.
-[descrizione flusso]
+## How it works
+> Max 10 lines. Only what's not obvious from code.
+[flow description]
 
 ---
 
-## Decisioni prese
-- [data]: [decisione] — [perché]
+## Decisions made
+- [date]: [decision] — [why]
 
 ---
 
-## Errori già fatti in questa area
-- [errore] → [come evitarlo]
+## Errors already made in this area
+- [error] → [how to avoid]
 
 ---
 
-## TODO / Debito tecnico
-- [ ] [cosa]
+## TODO / Tech debt
+- [ ] [what]
 
 ---
 
-## Investigazioni fatte
-> Quando hai già analizzato qualcosa, scrivi qui il risultato
-> così la prossima sessione non ri-esplori
-- [data]: [cosa hai investigato] → [conclusione]
+## Investigations done
+> When you've already analyzed something, write the result here
+> so the next session doesn't re-explore.
+- [date]: [what you investigated] → [conclusion]

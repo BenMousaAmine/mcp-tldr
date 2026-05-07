@@ -1,6 +1,6 @@
 #!/bin/bash
 # Hook: PostToolUse matcher: Edit|Write|MultiEdit
-# Traccia file modificati per sapere quali context aggiornare
+# Tracks modified files to know which contexts to update.
 
 INPUT=$(cat)
 
@@ -22,11 +22,11 @@ if [ ! -d "$CLAUDE_DIR" ]; then
   exit 0
 fi
 
-# Logga file modificato
+# Log modified file
 MODIFIED_LOG="$CLAUDE_DIR/.modified-files"
 echo "$(date '+%H:%M') $FILE_PATH" >> "$MODIFIED_LOG"
 
-# Mantieni solo ultime 50 righe
+# Keep only last 50 lines
 tail -50 "$MODIFIED_LOG" > "$MODIFIED_LOG.tmp" && mv "$MODIFIED_LOG.tmp" "$MODIFIED_LOG"
 
 exit 0

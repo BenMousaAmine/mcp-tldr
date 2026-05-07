@@ -1,6 +1,13 @@
 #!/bin/bash
-# Hook: SessionStart
-# Carica automaticamente il contesto del progetto all'avvio
+# Hook: SessionStart v2
+# Loads context at session start based on level declared in .claude/.ctx-state.
+#
+# Behavior per level:
+#   0 → nothing (virgin session)
+#   1 → local ARCHITECTURE.md + ERRORS.md (default)
+#   2 → local + parent ARCHITECTURE + ERRORS
+#   3 → local ARCHITECTURE + ERRORS (areas injected by user-prompt-submit)
+#   4 → local + parent ARCHITECTURE + ERRORS (all contexts injected by user-prompt-submit)
 
 INPUT=$(cat)
 CWD=$(echo "$INPUT" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('cwd',''))" 2>/dev/null)
@@ -10,35 +17,67 @@ if [ -z "$CWD" ]; then
 fi
 
 CLAUDE_DIR="$CWD/.claude"
+CTX_STATE="$CLAUDE_DIR/.ctx-state"
+PARENT_CLAUDE_DIR="$(dirname "$CWD")/.claude"
+
+# Set Warp tab title with project name
+PROJECT=$(basename "$CWD")
+printf '\e]0;Claude: %s\a' "$PROJECT" > /dev/tty 2>/dev/null
+
+# If no .claude/ in project, just warn
+if [ ! -d "$CLAUDE_DIR" ]; then
+  printf "⚠️ No .claude/ found. Run /init-project to initialize the memory system."
+  exit 0
+fi
+
+# Read level from state. Default 1 if missing (final level set by /ctx)
+LEVEL=1
+if [ -f "$CTX_STATE" ]; then
+  LEVEL=$(python3 -c "
+import json
+try:
+  with open('$CTX_STATE') as f:
+    print(json.load(f).get('level', 1))
+except:
+  print(1)
+" 2>/dev/null)
+fi
+
+# Override via env var (priority)
+if [ -n "$CLAUDE_CTX_LEVEL" ]; then
+  LEVEL="$CLAUDE_CTX_LEVEL"
+fi
+
 CONTEXT=""
 
-# 1. Controlla se esiste ARCHITECTURE.md locale
+# Level 0 → nothing
+if [ "$LEVEL" = "0" ]; then
+  exit 0
+fi
+
+# Local ARCHITECTURE (always except level 0)
 if [ -f "$CLAUDE_DIR/ARCHITECTURE.md" ]; then
-  CONTEXT="$CONTEXT\n## Architettura progetto corrente\n"
-  CONTEXT="$CONTEXT$(cat "$CLAUDE_DIR/ARCHITECTURE.md")\n"
+  CONTEXT="$CONTEXT## Project architecture\n$(cat "$CLAUDE_DIR/ARCHITECTURE.md")\n\n"
 fi
 
-# 2. Cerca cartella madre con ARCHITECTURE.md
-PARENT=$(dirname "$CWD")
-if [ -f "$PARENT/.claude/ARCHITECTURE.md" ]; then
-  CONTEXT="$CONTEXT\n## Architettura monorepo (cartella madre)\n"
-  CONTEXT="$CONTEXT$(cat "$PARENT/.claude/ARCHITECTURE.md")\n"
+# Parent ARCHITECTURE only for level 2 or 4
+if [ "$LEVEL" = "2" ] || [ "$LEVEL" = "4" ]; then
+  if [ -f "$PARENT_CLAUDE_DIR/ARCHITECTURE.md" ]; then
+    CONTEXT="$CONTEXT## Monorepo architecture (parent)\n$(cat "$PARENT_CLAUDE_DIR/ARCHITECTURE.md")\n\n"
+  fi
 fi
 
-# 3. Aggiungi ERRORS.md se esiste
+# ERRORS.md always if exists (it's brief and valuable)
 if [ -f "$CLAUDE_DIR/ERRORS.md" ]; then
-  CONTEXT="$CONTEXT\n## Errori da NON ripetere\n"
-  CONTEXT="$CONTEXT$(cat "$CLAUDE_DIR/ERRORS.md")\n"
+  CONTEXT="$CONTEXT## Errors NOT to repeat\n$(cat "$CLAUDE_DIR/ERRORS.md")\n\n"
 fi
 
-# 4. Se non esiste .claude/ avvisa
-if [ ! -d "$CLAUDE_DIR" ]; then
-  CONTEXT="⚠️ Nessun .claude/ trovato in questo progetto. Lancia /init-project per inizializzare il sistema di memoria."
-fi
+# Show current level to Claude
+CONTEXT="$CONTEXT---\n📊 Active context level: **$LEVEL** (change via /ctx N)\n"
 
-# Output → viene aggiunto al contesto di Claude
+# Output to context
 if [ -n "$CONTEXT" ]; then
-  echo "$CONTEXT"
+  printf "%b" "$CONTEXT"
 fi
 
 exit 0
