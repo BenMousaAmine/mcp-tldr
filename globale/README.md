@@ -8,7 +8,7 @@ Reduces token consumption, eliminates blind exploration, maintains context acros
 ## What changed in v2
 
 - **5 explicit context levels** declared via `/ctx N` (no more automatic context file matching)
-- **Sonnet as default model** for all commands (Opus on-demand)
+- **Opus 5 as default model**; commands never switch model on their own
 - **Strict operating constraints** in all commands to prevent subagent fan-out
 - **Self-healing context**: when info is missing, Claude proposes `/investigate` instead of exploring blindly
 - **Deterministic user-prompt-submit hook**: reads `.ctx-state`, no more regex
@@ -42,7 +42,7 @@ cd <repo>/globale
 bash install-claude-system.sh
 ```
 
-The script does **automatic backup** of existing `~/.claude` to `~/.claude.backup-<timestamp>`.
+The script does **automatic backup** of the managed files only (`CLAUDE.md`, `settings.json`, `hooks/`, `commands/`, `templates/`) to `~/.claude.backup-<timestamp>`.
 
 Restart Claude Code after installation.
 
@@ -62,7 +62,7 @@ User explicitly declares the level via `/ctx`:
 
 State saved in `.claude/.ctx-state` (JSON).
 
-If no state declared → session-start hook shows the menu ONCE.
+If no state declared → level 4 is the default (no menu, no extra prompt).
 
 ---
 
@@ -77,11 +77,11 @@ Inside Claude:
 ```
 /init-project
 ```
-Creates `.claude/` with ARCHITECTURE/ERRORS/.ctx-state (level 1) and empty context folder.
+Creates `.claude/` with ARCHITECTURE/ERRORS/.ctx-state (level 4) and empty context folder.
 
 ### Normal session
 1. Open Claude in project
-2. Hook shows level menu (first time) or current state (subsequent)
+2. Hook loads the declared level (level 4 if none declared)
 3. Run `/ctx N` if you want to change level
 4. Work
 5. If Claude detects missing context for an area → proposes `/investigate`
@@ -141,12 +141,8 @@ your-project/
 
 | Command | Model |
 |---------|-------|
-| Interactive coding | Sonnet (default), Opus on-demand |
-| `/init-project` | Sonnet |
-| `/investigate` | Sonnet |
-| `/sync-arch` | Sonnet |
-| `/add-layer` | Sonnet |
-| `/end-session` | Sonnet (with strict constraints) |
+| Interactive coding | Opus 5 (session default) |
+| All `/` commands | Session default, never switched (`/end-session` with strict constraints) |
 
 All commands have **explicit constraints** against Plan mode, subagents, and excessive Reads.
 
@@ -202,9 +198,8 @@ If you want active migration of a specific project, in the future we'll implemen
 
 If install did automatic backup:
 ```bash
-ls ~/.claude.backup-*
-rm -rf ~/.claude
-mv ~/.claude.backup-<timestamp> ~/.claude
+ls -d ~/.claude.backup-*
+cp -R ~/.claude.backup-<timestamp>/. ~/.claude/
 ```
 
 ---
@@ -240,14 +235,14 @@ ls ~/.claude/commands/ctx.md
 ```
 If missing, re-run `bash install-claude-system.sh`.
 
-**Session doesn't show menu:**
-- Check that `.claude/.ctx-state` does NOT exist in the project
-- If it exists and you want to see the menu: `/ctx reset`
+**Wrong context level loaded:**
+- Check level: `/ctx status` (no `.ctx-state` → default level 4)
+- `/ctx N` to change it, `/ctx reset` to go back to the default
 
 **user-prompt-submit hook not injecting context:**
 - Check level: `/ctx status`
 - Levels 0, 1, 2 → injection done by session-start, not user-prompt-submit
-- Levels 3, 4 → user-prompt-submit injects area contexts
+- Levels 3, 4 → user-prompt-submit injects area contexts ONCE per session (again after a `/ctx` change or a compaction)
 
 ---
 

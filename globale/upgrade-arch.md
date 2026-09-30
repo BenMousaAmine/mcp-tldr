@@ -8,7 +8,7 @@ Migrate an existing project that has v1 `.claude/` (ARCHITECTURE.md but no `.ctx
 
 ## STRICT operating constraints
 
-1. **Model**: Sonnet (default).
+1. **Model**: keep the session default. Don't switch.
 2. **NO subagents, NO Plan mode**.
 3. **Max 5 Read** total. This is migration, not exploration.
 4. **NO bash `find`, `ls`, `grep`** for project exploration.

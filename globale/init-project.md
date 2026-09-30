@@ -8,7 +8,7 @@ Analyze the current project and create the `.claude/` structure with initial fil
 
 ## STRICT operating constraints
 
-1. **Model**: Sonnet (default). Don't change.
+1. **Model**: keep the session default. Don't switch.
 2. **NO subagents, NO Plan mode**.
 3. **Max 10 Reads** to explore the project. If more is needed, it's a monorepo → identify only top-level and suggest `/add-layer` for sub-projects.
 4. **Primary tools**: tldr_tree, tldr_structure, ripgrep. NO bash `find`, `ls`, `grep`.
@@ -39,7 +39,7 @@ Classify as: `monorepo-root`, `backend`, `frontend`, `mobile-ios`, `mobile-andro
 .claude/
 ├── ARCHITECTURE.md       (compiled from template, real data)
 ├── ERRORS.md             (empty, ready)
-├── .ctx-state            (level 1 default)
+├── .ctx-state            (level 4 default)
 ├── .tldrignore           (copied from template)
 ├── context/              (empty folder)
 │   └── .gitkeep
@@ -63,14 +63,14 @@ Copy `~/.claude/templates/.tldrignore` to `.claude/.tldrignore` (for tldr indexi
 Create `.claude/.ctx-state` with:
 ```json
 {
-  "level": 1,
+  "level": 4,
   "areas": [],
   "lastUpdate": "<ISO timestamp>",
   "version": "2.0"
 }
 ```
 
-Level 1 default = local skeleton (ARCHITECTURE + ERRORS) auto-loaded.
+Level 4 default = everything loaded (ARCHITECTURE + ERRORS + parent + all context files).
 
 ### 8. If monorepo-root
 For each sub-folder with its own detected stack, do NOT auto-initialize. Suggest:
@@ -85,7 +85,7 @@ Stack: [one-line summary]
 Files created: ARCHITECTURE.md, ERRORS.md, .ctx-state, .tldrignore, context/
 
 Suggestion:
-- Run `/ctx 1` to start at base level
+- Level 4 is active by default; run `/ctx N` to lower it
 - Use `/investigate [area]` to deepen a specific area
 ```
 

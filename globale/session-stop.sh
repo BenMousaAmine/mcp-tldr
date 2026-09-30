@@ -1,7 +1,6 @@
 #!/bin/bash
-# Hook: Stop v2.2
+# Hook: Stop v2.3
 # Blocks at session end with CONCISE and CONSTRAINED message if 3+ files modified.
-# Fixed: properly handles empty .modified-files (no more false positives).
 
 INPUT=$(cat)
 
@@ -24,23 +23,40 @@ if [ ! -f "$MODIFIED_LOG" ]; then
   exit 0
 fi
 
-# Robust line count: count only non-empty lines
-MODIFIED_COUNT=$(grep -c '[^[:space:]]' "$MODIFIED_LOG" 2>/dev/null || echo 0)
+MODIFIED_COUNT=$(grep -c '[^[:space:]]' "$MODIFIED_LOG" 2>/dev/null)
+MODIFIED_COUNT=${MODIFIED_COUNT:-0}
 
 # Below 3 modified files: no block, too noisy
 if [ "$MODIFIED_COUNT" -lt 3 ]; then
   exit 0
 fi
 
+MODIFIED_LIST=$(cat "$MODIFIED_LOG")
+
 # Empty the log for next session
 > "$MODIFIED_LOG"
 
-# Block message with EXPLICIT CONSTRAINTS
-cat <<'EOF'
-{
-  "decision": "block",
-  "reason": "You modified 3+ files in this session. Update project memory following these STRICT CONSTRAINTS:\n\n1. NO new exploration: NO Read/Glob/Grep on files not already touched in session.\n2. NO subagents, NO Plan mode.\n3. Use ONLY info already in current context + .claude/.modified-files.\n4. Model: Sonnet (default), don't switch.\n5. Output target: max 800 tokens total.\n\nProcedure:\n- For each touched area update .claude/context/[area].md (Decisions made and Investigations done sections).\n- Update ERRORS.md ONLY if you found a serious anti-pattern.\n- Update ARCHITECTURE.md ONLY if you changed project structure.\n- At the end, 3-5 line summary and ask the user: 'Vuoi /clear ora o continuare in questa sessione?'."
-}
-EOF
+python3 - "$MODIFIED_LIST" <<'PYEOF'
+import json, sys
 
-exit 2
+reason = """You modified 3+ files in this session. Update project memory following these STRICT CONSTRAINTS:
+
+1. NO new exploration: NO Read/Glob/Grep on files not already touched in session.
+2. NO subagents, NO Plan mode.
+3. Use ONLY info already in current context + the modified files list below.
+4. Don't switch model.
+5. Output target: max 800 tokens total.
+
+Procedure:
+- For each touched area update .claude/context/[area].md (Decisions made and Investigations done sections).
+- Update ERRORS.md ONLY if you found a serious anti-pattern.
+- Update ARCHITECTURE.md ONLY if you changed project structure.
+- At the end, 3-5 line summary and ask the user: 'Vuoi /clear ora o continuare in questa sessione?'.
+
+Modified files:
+""" + sys.argv[1]
+
+print(json.dumps({"decision": "block", "reason": reason}))
+PYEOF
+
+exit 0

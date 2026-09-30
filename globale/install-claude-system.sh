@@ -21,8 +21,11 @@ echo ""
 if [ -d ~/.claude ]; then
   BACKUP_DIR="$HOME/.claude.backup-$TS"
   echo -e "${BLUE}📦 Auto backup to $BACKUP_DIR${NC}"
-  cp -r ~/.claude "$BACKUP_DIR" 2>/dev/null
-  echo -e "${GREEN}✅ Backup complete${NC}"
+  mkdir -p "$BACKUP_DIR"
+  for ITEM in CLAUDE.md settings.json hooks commands templates; do
+    [ -e ~/.claude/"$ITEM" ] && cp -R ~/.claude/"$ITEM" "$BACKUP_DIR/"
+  done
+  echo -e "${GREEN}✅ Backup complete (managed files only)${NC}"
   echo ""
 fi
 
@@ -146,7 +149,7 @@ echo "      └── .tldrignore"
 echo ""
 if [ -d "$BACKUP_DIR" ]; then
   echo -e "${BLUE}🔙 Previous backup: $BACKUP_DIR${NC}"
-  echo -e "${BLUE}    Rollback: rm -rf ~/.claude && mv $BACKUP_DIR ~/.claude${NC}"
+  echo -e "${BLUE}    Rollback: cp -R $BACKUP_DIR/. ~/.claude/${NC}"
   echo ""
 fi
 echo "Next steps:"

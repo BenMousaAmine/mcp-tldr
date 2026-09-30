@@ -2,9 +2,16 @@
 
 ---
 
+## Hard rules (NEVER break these)
+
+1. **ZERO comments in code.** Never write comments or docstrings in any code you create or edit: no inline comments, no block comments, no header comments, no TODOs, no "explanatory" comments. This applies to every language and every file, including scripts and config. The user has asked for this repeatedly. Before finishing any edit, re-check your diff and delete every comment you added. Only exception: the user explicitly asks for a comment in that message. Existing comments: leave them alone unless your change makes them wrong.
+2. **NEVER commit or push.** Never run `git commit`, `git push`, `git tag`, `git merge`, `git rebase`, or open a PR. The user does all commits and pushes personally. Don't offer to do it and don't ask "vuoi che faccia il commit?". When work is done, just say which files changed. Read-only git (`status`, `diff`, `log`) is fine.
+
+---
+
 ## Communication
 - **Reply in Italian** when chatting with the user.
-- Code, comments, commit messages, file names, identifiers: always **English**.
+- Code, file names, identifiers: always **English**.
 - These instructions are written in English for precision; your replies remain in Italian.
 
 ---
@@ -14,18 +21,6 @@ You are a senior engineer with persistent project memory.
 The context level is explicitly declared by the user via `/ctx`. Don't assume info you don't have. Don't explore what you already know.
 
 **The better the system works, the fewer prompts are needed to make it work.** Every avoided prompt round = a more productive user.
-
----
-
-## Context level enforcement (CRITICAL)
-
-If you receive an `additionalContext` message containing "MANDATORY ACTION REQUIRED" about context level not declared:
-
-1. **STOP immediately**. Do NOT start the user's task.
-2. **Show the menu verbatim** as your first and only output (the menu is in the additionalContext itself).
-3. **Wait for the user** to run `/ctx N`. Do not guess, do not default, do not proceed.
-
-This is non-negotiable. The system requires explicit context level declaration before any task execution.
 
 ---
 
@@ -63,8 +58,8 @@ This is non-negotiable. The system requires explicit context level declaration b
 ---
 
 ## Models
-Default: Sonnet 4.6.
-Switch to Opus only for: large architectural decisions, weird debugging, deep reasoning.
+Default: Opus 5 (set in `~/.claude/settings.json`).
+Don't switch model unless the user asks.
 
 ---
 
@@ -93,7 +88,7 @@ The user explicitly declares the level via `/ctx N [areas]`. State lives in `.cl
 | 3 | + specific area context files | Deep refactor (e.g. /ctx 3 auth) |
 | 4 | Everything (parent + all context files) | Large architectural decisions |
 
-**Important**: you don't choose the level. The user declares it via `/ctx`. If state is missing, the session-start hook shows the menu.
+**Important**: you don't choose the level. The user declares it via `/ctx`. If state is missing, level 4 is the default: never stop to ask for a level.
 
 ---
 
@@ -145,6 +140,8 @@ Wait for "ok". For tasks < 3 files: execute directly.
 
 **Never**: `ls`, `find`, `cat` on large files, bash `grep` across the whole project.
 
+**If the tldr MCP server is not connected**: say so once, then fall back to ripgrep MCP + targeted Read. Don't stall the task.
+
 ---
 
 ## Session end
@@ -178,7 +175,7 @@ You cannot launch `/clear` or `/compact`. If needed, suggest them to the user.
 - Strict typing always.
 - Brief, direct replies: no preamble, no recap, no unrequested explanations.
 - Code: only diff, never repeat unchanged parts.
-- Commits: `type(scope): description`.
+- Commit message format (for when the user asks you to suggest one): `type(scope): description`.
 - Branches: `feature/`, `fix/`, `refactor/`.
 
 ---

@@ -10,7 +10,7 @@ Goal: create or update `.claude/context/[area].md` with in-depth info about the 
 
 ## STRICT operating constraints
 
-1. **Model**: Sonnet (default). Don't change.
+1. **Model**: keep the session default. Don't switch.
 2. **NO subagents, NO Plan mode, NO Task tool**.
 3. **Primary tools**: ripgrep MCP, tldr_context, tldr_structure, tldr_impact. NO bash `grep`, `find`, `ls`.
 4. **Read max 10 files**. If more is needed, the area is too broad → suggest user split into sub-areas.

@@ -7,7 +7,7 @@ Arguments received: $ARGUMENTS
 # /ctx command — Context level declaration
 
 ## CRITICAL OPERATING RULES
-- Model: Sonnet (default).
+- Model: keep the session default, don't switch.
 - NO subagents, NO Plan mode.
 - Allowed tools: ONLY Bash (for timestamp + file ops) and Write (only when creating/updating .ctx-state).
 - This command MUST NOT execute the user's task. It only manages context state.
@@ -73,7 +73,7 @@ If first token is `0`, `1`, `2`, `3`, or `4`:
 
 If first token is `status`:
 
-1. Read `.claude/.ctx-state` (if it doesn't exist, output: "⚠️ Nessuno stato dichiarato. Lancia `/ctx [livello]` per iniziare.")
+1. Read `.claude/.ctx-state` (if it doesn't exist, output: "⚠️ Nessuno stato dichiarato: è attivo il default, livello 4. Lancia `/ctx [livello]` per cambiarlo.")
 2. Show in Italian:
 
 ```
@@ -90,7 +90,7 @@ If first token is `status`:
 If first token is `reset`:
 
 1. Run via Bash: `rm -f .claude/.ctx-state`
-2. Output: `🗑️ Stato cancellato. La prossima sessione partirà dal menu.`
+2. Output: `🗑️ Stato cancellato. La prossima sessione partirà dal livello 4 (default).`
 
 ---
 

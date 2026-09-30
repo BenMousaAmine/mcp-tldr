@@ -8,7 +8,7 @@ Initialize `.claude/` for a new sub-project and update parent.
 
 ## Operating constraints
 
-1. **Model**: Sonnet.
+1. **Model**: keep the session default. Don't switch.
 2. **NO subagents, NO Plan mode**.
 3. **Max 10 Reads** to explore the new layer.
 4. Same tool restrictions as `/init-project` (tldr primary, no bash find/ls).

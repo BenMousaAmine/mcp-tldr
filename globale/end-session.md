@@ -8,7 +8,7 @@ You are closing the session. Update project memory CONCISELY, TARGETED, and CONT
 
 ## STRICT operating constraints
 
-1. **Model**: Sonnet (default). Don't change.
+1. **Model**: keep the session default. Don't switch.
 2. **NO Plan mode, NO subagents**.
 3. **NO new exploration**: don't Read/Glob/Grep files not already in context or in `.modified-files`.
 4. **Output target**: max 800 tokens total.

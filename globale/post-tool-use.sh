@@ -22,6 +22,10 @@ if [ ! -d "$CLAUDE_DIR" ]; then
   exit 0
 fi
 
+case "$FILE_PATH" in
+  "$CLAUDE_DIR"/*) exit 0 ;;
+esac
+
 # Log modified file
 MODIFIED_LOG="$CLAUDE_DIR/.modified-files"
 echo "$(date '+%H:%M') $FILE_PATH" >> "$MODIFIED_LOG"

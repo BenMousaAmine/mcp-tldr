@@ -4,13 +4,16 @@
 #
 # Behavior per level:
 #   0 → nothing (virgin session)
-#   1 → local ARCHITECTURE.md + ERRORS.md (default)
+#   1 → local ARCHITECTURE.md + ERRORS.md
 #   2 → local + parent ARCHITECTURE + ERRORS
 #   3 → local ARCHITECTURE + ERRORS (areas injected by user-prompt-submit)
-#   4 → local + parent ARCHITECTURE + ERRORS (all contexts injected by user-prompt-submit)
+#   4 → local + parent ARCHITECTURE + ERRORS (all contexts injected by user-prompt-submit) (default)
 
 INPUT=$(cat)
 CWD=$(echo "$INPUT" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('cwd',''))" 2>/dev/null)
+SESSION_ID=$(echo "$INPUT" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('session_id',''))" 2>/dev/null)
+
+rm -f "${TMPDIR:-/tmp}/claude-ctx-injected-$SESSION_ID"
 
 if [ -z "$CWD" ]; then
   exit 0
@@ -30,8 +33,8 @@ if [ ! -d "$CLAUDE_DIR" ]; then
   exit 0
 fi
 
-# Read level from state. Default 1 if missing (final level set by /ctx)
-LEVEL=1
+# Read level from state. Default 4 if missing (final level set by /ctx)
+LEVEL=4
 if [ -f "$CTX_STATE" ]; then
   LEVEL=$(python3 -c "
 import json

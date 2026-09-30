@@ -8,7 +8,7 @@ Update parent's `.claude/ARCHITECTURE.md` by reading sub-projects.
 
 ## STRICT operating constraints
 
-1. **Model**: Sonnet (default).
+1. **Model**: keep the session default. Don't switch.
 2. **NO subagents, NO Plan mode**.
 3. **Read only ARCHITECTURE.md files of layers**, nothing else. Max 10 files.
 4. **NO code exploration** of sub-projects.
